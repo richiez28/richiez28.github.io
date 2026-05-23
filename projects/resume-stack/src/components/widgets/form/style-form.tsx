@@ -27,7 +27,7 @@ export function StyleForm({ widgetType, propsData, styleData, onChange }: StyleF
     (['TextContent'].includes(widgetType) && !!propsData?.title)
   const hasDateSpacing =
     (['TextContent'].includes(widgetType) && propsData?.date) ||
-    (['ExperienceTime', 'Education'].includes(widgetType) && propsData?.dateRange)
+    (['ExperienceTime', 'Education'].includes(widgetType) && propsData?.date)
 
   const hasFontSize = !['BasicInfo', 'TextContent', 'ExperienceTime', 'Education'].includes(
     widgetType,

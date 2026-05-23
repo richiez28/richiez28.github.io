@@ -317,7 +317,7 @@ export function createWidgetNode(type: WidgetType): IWidgetNode {
             school: 'University',
             degree: 'Bachelor of Science in Computer Science',
             location: 'Location',
-            dateRange: 'Sep. 2020 - May 2024',
+            date: 'Sep. 2020 - May 2024',
             relevantCourses: '',
           },
           styleData: {

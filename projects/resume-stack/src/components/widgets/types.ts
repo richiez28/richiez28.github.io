@@ -57,8 +57,8 @@ export interface IStyleData {
   itemSpacing: number
   titleSpacing: number
   dateSpacing: number
-  dividerSpacing: number
-  relevantCoursesSpacing: number
+  dividerSpacing?: number
+  relevantCoursesSpacing?: number
 }
 
 export interface IBasicInfoData {
