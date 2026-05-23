@@ -27,7 +27,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '#ui/popover'
 import { Button } from '#ui/button'
 import { Input } from '#ui/input'
-import { generateBasename, widgetsSchema } from '#widgets/helpers'
+import { generateBasename, widgetsSchema, migrateWidgets } from '#widgets/helpers'
 import { useWidgetsStore } from '@/store'
 
 export function EditHeader() {
@@ -57,7 +57,7 @@ export function EditHeader() {
       reader.onload = e => {
         try {
           const text = e.target?.result as string
-          const ret = widgetsSchema.safeParse(JSON.parse(text))
+          const ret = widgetsSchema.safeParse(migrateWidgets(JSON.parse(text)))
           if (ret.success) {
             const importedWidgets = ret.data
             setWidgets(importedWidgets)
