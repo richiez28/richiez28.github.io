@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sankey Builder</title>
+  <meta name="description" content="Turn a spreadsheet of flows into an editable Sankey diagram.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b8def'/%3E%3Cpath d='M0 20h32v12H0z' fill='%23f2994a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span>Sankey Builder</div>
+    <div class="charts">
+      <label for="chartPick" class="sr">Chart</label>
+      <select id="chartPick"></select>
+      <button id="chartMenuBtn" class="ghost" aria-haspopup="menu" aria-expanded="false">Chart ▾</button>
+      <div id="chartMenu" class="menu" role="menu" hidden>
+        <button role="menuitem" data-chart="new">New blank chart</button>
+        <button role="menuitem" data-chart="dup">Duplicate this chart</button>
+        <button role="menuitem" data-chart="rename">Rename this chart</button>
+        <button role="menuitem" data-chart="delete" class="danger-text">Delete this chart</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="undo" class="ghost" title="Undo (Ctrl or Cmd+Z)">Undo</button>
+      <button id="redo" class="ghost" title="Redo (Shift+Ctrl or Cmd+Z)">Redo</button>
+      <div class="drop-wrap">
+        <button id="exportBtn" aria-haspopup="menu" aria-expanded="false">Export ▾</button>
+        <div id="exportMenu" class="menu right" role="menu" hidden>
+          <button role="menuitem" data-export="png">Download PNG</button>
+          <button role="menuitem" data-export="svg">Download SVG</button>
+          <button role="menuitem" data-export="csv">Download data as CSV</button>
+          <button role="menuitem" data-export="copy">Copy SVG to clipboard</button>
+        </div>
+      </div>
+      <button id="reset" class="reset">Reset everything</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="canvas-col">
+      <div class="canvas" id="canvas">
+        <input id="title" class="title" type="text" aria-label="Chart title" placeholder="Chart title">
+        <input id="subtitle" class="subtitle" type="text" aria-label="Chart subtitle" placeholder="Add a subtitle">
+        <div id="chart" class="chart">
+          <svg id="svg" role="img" aria-label="Sankey diagram"></svg>
+          <div id="empty" class="empty" hidden>
+            <h2>Bring in your data</h2>
+            <p>Each row is one flow: where it starts, where it goes, and how many.</p>
+            <div class="empty-actions">
+              <button class="primary" data-import="file">Open Excel or CSV</button>
+              <button data-import="sheets">Use a Google Sheets link</button>
+              <button data-import="paste">Paste cells</button>
+              <button class="ghost" data-import="example">Start from the example</button>
+            </div>
+            <table class="format">
+              <thead><tr><th>Source</th><th>Target</th><th>Value</th></tr></thead>
+              <tbody><tr><td>Applications</td><td>Interview</td><td>7</td></tr><tr><td>Applications</td><td>Rejected</td><td>225</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="hint">Click a box or band to edit it. Drag boxes up or down. Drop a spreadsheet anywhere to load it.</p>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="data" aria-selected="true">Data</button>
+        <button role="tab" data-tab="style" aria-selected="false">Style</button>
+        <button role="tab" data-tab="sel" aria-selected="false">Selected</button>
+      </div>
+
+      <div class="pane" data-pane="data">
+        <h3>Import</h3>
+        <div class="import-row">
+          <button class="primary" data-import="file">Open Excel or CSV</button>
+          <button data-import="sheets">Google Sheets link</button>
+          <button data-import="paste">Paste cells</button>
+        </div>
+        <input id="file" type="file" accept=".xlsx,.xls,.csv,.tsv,.ods,.txt" hidden>
+        <div id="pasteBox" class="paste" hidden>
+          <textarea id="paste" placeholder="Copy cells in Google Sheets or Excel and paste them here, with their headings. Any columns work: you choose how to read them next.&#10;&#10;SankeyMATIC lines also work:&#10;Applications [7] Interview"></textarea>
+          <div class="row"><button id="pasteNext" class="primary">Next</button><button id="pasteCancel" class="ghost">Cancel</button></div>
+        </div>
+        <h3>Flows <span id="flowCount" class="count"></span></h3>
+        <div class="table-wrap">
+          <table class="flows">
+            <thead><tr><th>Source</th><th>Target</th><th>Value</th><th><span class="sr">Delete</span></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="row"><button id="addRow">Add row</button><button id="copyTsv" class="ghost">Copy as sheet</button></div>
+      </div>
+
+      <div class="pane" data-pane="style" hidden>
+        <h3>Palette</h3>
+        <div id="palettes" class="palettes"></div>
+        <h3>Layout</h3>
+        <label for="order">Box order</label>
+        <select id="order">
+          <option value="smart">Natural: your order, rejections at the bottom</option>
+          <option value="auto">Fewest crossings</option>
+        </select>
+        <label for="align">End points</label>
+        <select id="align">
+          <option value="left">In the column of their step</option>
+          <option value="justify">Lined up in the last column</option>
+        </select>
+        <label for="height">Chart height <output id="heightOut"></output></label><input id="height" type="range" min="320" max="1100" step="10">
+        <label for="nodePad">Space between boxes <output id="nodePadOut"></output></label><input id="nodePad" type="range" min="8" max="80" step="1">
+        <label for="nodeWidth">Box width <output id="nodeWidthOut"></output></label><input id="nodeWidth" type="range" min="6" max="60" step="1">
+        <h3>Bands</h3>
+        <label for="mode">Band color</label>
+        <select id="mode">
+          <option value="gradient">Blend from source to target</option>
+          <option value="source">Source color</option>
+          <option value="target">Target color</option>
+          <option value="grey">Grey</option>
+        </select>
+        <label for="opacity">Band opacity <output id="opacityOut"></output></label><input id="opacity" type="range" min="0.15" max="0.95" step="0.05">
+        <label for="gap">Space between bands <output id="gapOut"></output></label><input id="gap" type="range" min="0" max="40" step="1">
+        <label for="minBand">Thinnest band <output id="minBandOut"></output></label><input id="minBand" type="range" min="1" max="24" step="1">
+        <label class="check"><input id="boost" type="checkbox">Exaggerate small flows (widths no longer to scale)</label>
+        <h3>Labels</h3>
+        <label class="check"><input id="showValue" type="checkbox">Show numbers</label>
+        <label class="check"><input id="showPct" type="checkbox">Show percentages</label>
+        <label class="check"><input id="plates" type="checkbox">Background behind labels</label>
+        <h3>Box colors</h3>
+        <div id="nodeColors" class="node-colors"></div>
+        <button id="resetColors" class="ghost">Use palette colors for every box</button>
+      </div>
+
+      <div class="pane" data-pane="sel" hidden><div id="selPane"></div></div>
+    </aside>
+  </main>
+
+  <dialog id="sheetsDialog">
+    <form method="dialog" id="sheetsForm">
+      <h2>Load a Google Sheet</h2>
+      <p>In Google Sheets, click Share and set General access to "Anyone with the link". Then paste the sheet's link here. The app reads the tab that is open in the link.</p>
+      <label for="sheetsUrl">Sheet link</label>
+      <input id="sheetsUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" required>
+      <p id="sheetsError" class="error" role="alert"></p>
+      <div class="row end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button id="sheetsGo" value="go" class="primary">Load sheet</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="mapDialog" class="wide" aria-labelledby="mapTitle">
+    <h2 id="mapTitle">Import</h2>
+    <p>Choose how to read your data. The preview updates as you go.</p>
+    <div class="map-grid">
+      <div id="mapForm" class="map-form"></div>
+      <div class="map-preview">
+        <h3>Your data</h3>
+        <div id="mapData" class="map-data"></div>
+        <p id="mapDataNote" class="hint"></p>
+        <h3>Chart flows</h3>
+        <p id="mapSum"></p>
+        <ol id="mapFlows" class="map-flows"></ol>
+      </div>
+    </div>
+    <div id="mapColMenu" class="col-menu" role="menu" hidden></div>
+    <div class="row end"><button data-cancel class="ghost">Cancel</button><button data-finish="add">Add to chart</button><button data-finish="replace" class="primary">Replace chart</button></div>
+  </dialog>
+
+  <dialog id="renameDialog">
+    <form method="dialog" id="renameForm">
+      <h2>Rename chart</h2>
+      <label for="renameInput">Name</label>
+      <input id="renameInput" type="text" required>
+      <div class="row end"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok" class="primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button id="toastAction" hidden></button></div>
+  <div id="dropCover" class="drop-cover" hidden>Drop to load this spreadsheet</div>
+
+  <script src="vendor/d3.min.js"></script>
+  <script src="vendor/d3-sankey.min.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/importers.js"></script>
+  <script src="js/mapper.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/panels.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

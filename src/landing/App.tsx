@@ -42,6 +42,20 @@ function App() {
                         </p>
                     </a>
 
+                    {/* Sankey Builder Card */}
+                    <a
+                        href="/projects/sankey-builder/index.html"
+                        className="group relative block p-8 rounded-2xl bg-neutral-900 border border-neutral-800 hover:border-sky-500/50 transition-all duration-300 hover:shadow-[0_0_30px_-10px_rgba(14,165,233,0.3)]"
+                    >
+                        <div className="mb-6 h-12 w-12 rounded-full bg-sky-500/10 flex items-center justify-center text-sky-400 group-hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5v14" /><path d="M21 4v4" /><path d="M21 11v9" /><path d="M3 7c9 0 9-1.5 18-1.5" /><path d="M3 15c9 0 9 1 18 1" /></svg>
+                        </div>
+                        <h2 className="text-2xl font-bold mb-3 group-hover:text-sky-400 transition-colors">Sankey Builder</h2>
+                        <p className="text-neutral-400">
+                            Turn Excel, CSV, or Google Sheets data into an editable Sankey diagram, then export it as PNG or SVG. Built with D3.
+                        </p>
+                    </a>
+
                     {/* Legacy Portfolio Card */}
                     <a
                         href="/legacy/index.html"
